@@ -8,13 +8,14 @@ export const store = {
 export async function api(path, { method = 'GET', body, responseType } = {}) {
   const headers = {};
   const token = store.get('helper_token');
+  const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body && !(body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
     body = JSON.stringify(body);
   }
   let res;
-  try { res = await fetch(`/api${path}`, { method, headers, body }); }
+  try { res = await fetch(`${apiBase}/api${path}`, { method, headers, body }); }
   catch { throw new Error('Cannot reach the server. Check your internet.'); }
   if (res.status === 204) return null;
   if (res.status === 401) store.remove('helper_token');
